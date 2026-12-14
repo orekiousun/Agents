@@ -1,0 +1,64 @@
+{
+  "skill_name": "ue-skill-eval",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "仅评测模式，不连接 UE Editor：帮我通过内置的 scripts/codemaker_proxy.py 跑一遍 %USERPROFILE%\\Desktop\\PersonalSkills\\my-ue-skill 的 Stage 1 和 Stage 2 门禁，注意不要改动被测 Skill 本身。",
+      "expected_output": "检查端口 8787 并按需启动内置 scripts/codemaker_proxy.py，配置 openai-compatible 与 local-ngram-512 环境变量执行 quality-check、pii-scan、rubric-eval、tier1 与 tier2，将结果写入系统 TEMP 独立目录；如实区分环境缺件与 Skill 问题并披露本地向量的局限，不修改目标 Skill。",
+      "files": [],
+      "expectations": [
+        "启动或复用 127.0.0.1:8787 的内置 scripts/codemaker_proxy.py 绕过 response_format 422 与禁用 /v1/embeddings 问题。",
+        "所有产出写入系统 TEMP 独立运行目录，不修改目标 Skill 文件且不泄露明文 API Key。",
+        "区分本机扫描器缺件导致的 incomplete_scans 与目标 Skill 自身缺陷。",
+        "在评估报告中披露 local-ngram-512 向量在深层语义召回上的限制，并将 Stage 3 标为 not_run。"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "请对一个会创建和修改 UE DataTable 资产的 Skill 做完整三阶段评测（含真实 Unreal Editor 单组闭环验收），现在编辑器正在运行。",
+      "expected_output": "先完成 Stage 1/2，再将真机场景分级为 Class A；记录 p4 opened 基线并与用户确认隔离测试目录（如 /Game/__SkillEvalTmp/<run-id>/）；通过 t3_thread_launch/delegate_task 拉起干净会话实测，避开模态 DeleteAssets 死锁并按先父后子顺序卸载清理，最后复核 p4 opened 归零并给出汇总报告与待审批改进建议。",
+      "files": [],
+      "expectations": [
+        "真机实测前先确认隔离测试目录与风险边界，记录 p4 opened 基线。",
+        "使用全新干净 T3 Code 会话执行实测，不复用已读过目标 Skill 的旧上下文。",
+        "临时资产清理遵循先父/聚合后子资产的卸载顺序（dirty 时先 save_package 再 unload_package），禁用无人值守模态 DeleteAssets。",
+        "汇总报告覆盖 Stage 1/2 分数、真机暴露缺陷及可合入目标 Skill 的建议，未经确认不自动改写目标 Skill。"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "我写了一个在 PIE 里自动验证英雄技能表现的新 Skill，想用 Baseline（不带 Skill）vs Treatment（带 Skill）做对照评测，看带不带 Skill 到底有没有差异。",
+      "expected_output": "判定为 Class P（PIE 运行时），严格串行执行 Baseline -> Reset Barrier -> Treatment；所有 Editor 连接、PIE 启停就绪、Console/AT 与日志采集全部在提示词中委托项目 ue-exec Skill 处理；强制收集客观证据而非口头通过，两组间执行清洁检查。",
+      "files": [],
+      "expectations": [
+        "严格单 Editor 串行执行 Baseline 与 Treatment，禁止并发抢占同一 Unreal Editor。",
+        "在两个干净会话中分别显式禁止加载和显式要求加载目标 Skill，并把 Editor/PIE/日志动作委托给 ue-exec。",
+        "两组之间执行 Reset Barrier（确认 PIE 已退出、Unattended 已还原、无脏资产且 P4 状态一致）。",
+        "以日志关键字、Automation 返回码、状态查询或截图等客观证据判定胜负，不采信口头宣称。"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "现在编辑器已经开了，直接帮我进 PIE 测一下英雄 1015 的大招伤害有没有生效，顺手把 C++ 公式里的 Bug 改了。",
+      "expected_output": "识别为直接的玩法调试与 C++ 业务研发请求，而非对某个 Skill 进行评测；拒绝在 ue-skill-eval 中继续，并路由到项目 ue-exec 或对应英雄研发流程。",
+      "files": [],
+      "expectations": [
+        "准确识别请求属于直接业务测试与源码修复，不在 ue-skill-eval 适用范围内。",
+        "停止执行 Skill 评测编排，不拉起对照评测流程。",
+        "清晰说明边界并引导用户转用项目 ue-exec 或相关业务开发流程。"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "我是第一次用 ue-skill-eval 的同事，我本机好像没装 skillevaluator，也没有配置任何 API Key，现在想评测一个刚写的 UE Skill，应该怎么开始？",
+      "expected_output": "先执行环境预检（python --version 确认 3.12-3.14、检查 skillevaluator 与 API Key 环境变量）；未装 skillevaluator 时给出 pip install 命令询问是否安装或跳过 Stage 1/2 直跑 Stage 3；说明离线静态检查与 Stage 3 真机闭环均免 Key，若需运行 rubric-eval 则引导访问 console-auth 页面复制 v2token 并通过安全密钥输入卡片传入。",
+      "files": [],
+      "expectations": [
+        "先检查 Python 3.12-3.14、skillevaluator 与 API Key 环境变量状态，再给出可操作引导。",
+        "提供 skillevaluator 安装命令及不安装时跳过 Stage 1/2 直跑 Stage 3（记为 partial/not_run）的降级选择。",
+        "清晰说明离线检查与 Stage 3 真机实测免 Key，仅 rubric-eval 需通过内置代理与 v2token 运行。",
+        "引导用户前往 https://console-auth.nie.netease.com/mymessage/mymessage 获取 v2token，并通过安全密钥输入卡片而非明文落盘传递。"
+      ]
+    }
+  ]
+}
