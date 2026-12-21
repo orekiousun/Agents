@@ -2,7 +2,10 @@
 chcp 65001 >nul
 set "SKILL_SYNC_SCRIPT=%~f0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$c = Get-Content -LiteralPath $env:SKILL_SYNC_SCRIPT -Raw -Encoding UTF8; $c = $c.Substring($c.LastIndexOf('#__PS_START__')); & ([scriptblock]::Create($c)) %*"
-exit /b %ERRORLEVEL%
+set "EXIT_CODE=%ERRORLEVEL%"
+echo.
+pause
+exit /b %EXIT_CODE%
 
 #__PS_START__
 [CmdletBinding()]
